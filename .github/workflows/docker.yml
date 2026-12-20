@@ -4,6 +4,7 @@ on:
   push:
     branches: 
       - 'main'
+      - 'dev'
     tags:
       - '*.*'
       - '*.*.*'
@@ -15,7 +16,7 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v7
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with: 
           platforms: all
       - name: Docker Setup Buildx
@@ -36,6 +37,7 @@ jobs:
             ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable=${{ endsWith(GitHub.ref, 'main') }}
+            type=raw,value=dev,enable=${{ endsWith(GitHub.ref, 'dev') }}
             type=pep440,pattern={{version}}
       - name: Build and push
         uses: docker/build-push-action@v7

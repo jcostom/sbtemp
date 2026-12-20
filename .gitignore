@@ -50,3 +50,9 @@ Temporary Items
 
 # vscode emphasis
 .vscode
+
+### Python ###
+__pycache__/
+*.py[cod]
+.venv/
+venv/

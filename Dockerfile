@@ -1,23 +1,13 @@
-FROM python:3.15.2-slim-bookworm AS builder
+FROM python:3.15.3-slim-trixie
 
-ARG TZ=America/New_York
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
 
-RUN apt update && apt -yq install gcc make
-RUN \
-    pip install requests \
-    && pip install python-kasa==0.6.2.1 \
-    && pip install influxdb-client \
-    && pip cache purge
+COPY --chmod=755 ./sbtemp.py /app/sbtemp.py
 
-FROM python:3.15.2-slim-bookworm
-
-ARG TZ=America/New_York
-ARG PYVER=3.15
-
-COPY --from=builder /usr/local/lib/python$PYVER/site-packages/ /usr/local/lib/python$PYVER/site-packages/
-
-RUN mkdir /app
-COPY ./sbtemp.py /app
-RUN chmod 755 /app/sbtemp.py
+# Healthy while readings keep being taken successfully
+# (allowed age: 2 x TEMP_READ_INTERVAL + 5 minutes).
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
+    CMD [ "python3", "/app/sbtemp.py", "--healthcheck" ]
 
 ENTRYPOINT [ "python3", "-u", "/app/sbtemp.py" ]

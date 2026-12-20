@@ -1,13 +1,14 @@
 ---
-version: '3'
-
 services:
   sbtemp:
-    image: jcostom/sbtemp:latest
+    image: ghcr.io/jcostom/sbtemp:latest
     container_name: sbtemp
     restart: unless-stopped
     environment:
       PLUG_IP: FIXME-IP-ADDR
+      # Only for plugs on newer (authenticated) firmware:
+      # KASA_USERNAME: your-tplink-login
+      # KASA_PASSWORD: your-tplink-password
       DAY_LOW: 65
       DAY_HIGH: 69
       NIGHT_LOW: 62
